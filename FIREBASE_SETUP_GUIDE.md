@@ -194,3 +194,12 @@ Website-এর উপরের অংশে সবুজ **Latest** box-এ আ�
 **Edit করার সময়:** Paper বা project-এর **Edit** dialog-এর উপরে **Edit as JSON** button আছে। Form আর JSON-এর মধ্যে যতবার খুশি যাওয়া-আসা করা যায়, দুই দিকের পরিবর্তন মিলে থাকে। JSON ভুল হলে লাল লেখা দেখাবে, আর save হবে না।
 
 সবশেষে সবসময় **Publish changes** চাপবেন।
+
+
+---
+
+## Part 8: Search
+
+- **Website:** computer-এ ডান পাশের menu-র উপরে **Search**, mobile-এ উপরে 🔍 চিহ্ন। Keyboard-এ `/` চাপলেও খোলে। Result-এ click করলে সেই জায়গায় নিয়ে যায়।
+- **Admin panel:** tab-গুলোর উপরে search box। Paper, project, website text, CV details, co-author সব খোঁজে, publish না করা লেখাও। Result-এ click করলে সেই tab খুলে জায়গাটা দেখায়, কিছু বদলায় না।
+- নতুন paper, project বা লেখা যোগ করলে search নিজে থেকেই পায়, আলাদা কিছু করতে হয় না।

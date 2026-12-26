@@ -25,6 +25,7 @@ The website presents Shovon Mandal's research profile across:
 
 - `index.html` - page structure
 - `admin.html`, `assets/js/admin.js`, `assets/css/admin.css` - content editor
+- `assets/js/search.js`, `assets/css/search.css` - search on the website and in the editor
 - `assets/js/firebase-config.js` - Firebase web config (safe to be public)
 - `firestore.rules` - security rules (only the owner can write)
 - `assets/js/data-core.js` - shared data helpers and automatic counts
