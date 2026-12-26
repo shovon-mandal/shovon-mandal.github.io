@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow"/>
 <title>Content editor | Shovon Mandal</title>
 <link rel="icon" type="image/jpeg" href="assets/img/profile.jpg"/>
-<link rel="stylesheet" href="assets/css/admin.css"/>
+<link rel="stylesheet" href="assets/css/admin.css?v=20261226b"/>
 <link rel="stylesheet" href="assets/css/search.css?v=20261226"/>
 </head>
 <body>
@@ -106,6 +106,7 @@
         <p class="hint">Shown in the "Recent Updates" section and in the "Latest" box at the top of the website, newest first.</p>
       </div>
     </div>
+    <div class="latest-suggest" id="latest-suggest" hidden></div>
     <div class="builder" data-builder="news"></div>
   </section>
 
@@ -174,6 +175,21 @@
   </form>
 </dialog>
 
+<!-- Asked after a paper is added or its status moves forward -->
+<dialog id="latest-ask" aria-labelledby="latest-ask-title">
+  <form method="dialog" class="dlg" autocomplete="off">
+    <header><h3 id="latest-ask-title">Add this to Latest?</h3></header>
+    <div class="dlg-body">
+      <p class="hint">It goes to the top of "Latest" and "Recent Updates" on the website. If you choose Not now, it stays as a suggestion in the Updates tab.</p>
+      <div id="latest-ask-body"></div>
+    </div>
+    <footer>
+      <button class="btn ghost" value="later" type="submit">Not now</button>
+      <button class="btn primary" value="add" type="submit" autofocus>Add to Latest</button>
+    </footer>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/firebase-config.js"></script>
@@ -181,6 +197,6 @@
 <script src="assets/vendor/jspdf.umd.min.js"></script>
 <script src="assets/js/cv-pdf.js"></script>
 <script src="assets/js/search.js?v=20261226"></script>
-<script type="module" src="assets/js/admin.js?v=20261226"></script>
+<script type="module" src="assets/js/admin.js?v=20261226b"></script>
 </body>
 </html>

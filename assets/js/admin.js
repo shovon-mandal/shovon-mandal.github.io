@@ -189,6 +189,7 @@ function startEditor() {
 }
 
 function renderAll() {
+  initLatest();
   renderPapers();
   renderProjects();
   renderForms();
@@ -201,8 +202,130 @@ $$(".tabs button").forEach(b => b.addEventListener("click", () => {
   $$(".panel").forEach(p => p.hidden = p.dataset.panel !== b.dataset.tab);
   if (b.dataset.tab === "json") $("#json-area").value = JSON.stringify(state, null, 2);
   if (state && ["site", "news", "cv", "coauthors"].includes(b.dataset.tab)) { FIELDS = []; Object.keys(BUILDERS).forEach(renderBuilder); }
+  if (state && b.dataset.tab === "news") renderLatestSuggestions();
   if (b.dataset.tab === "history") loadHistory();
 }));
+
+/* ---------------- papers -> Latest (Updates tab) ----------------
+   When a paper moves forward (under review > accepted > in press > published) the
+   editor asks whether to add it to Latest. Skipped ones stay as suggestions in the
+   Updates tab. Rejected, withdrawn and draft papers have no rank, so they never go there.
+   paper.latestDone = the last step that was added to Latest or dismissed. */
+const LATEST_RANK = { review: 1, accepted: 2, inpress: 3, published: 4 };
+const latestRank = kind => LATEST_RANK[kind] || 0;
+
+function latestWaiting(p) {
+  return p.showOnWebsite !== false && latestRank(C.statusKind(p.status)) > latestRank(p.latestDone);
+}
+/* Call after a paper was added or edited. True when it moved forward and Latest should be offered. */
+function latestMoved(p, oldKind, oldDone) {
+  const kind = C.statusKind(p.status);
+  p.latestDone = latestRank(oldDone) > latestRank(kind) ? (latestRank(kind) ? kind : "") : (oldDone || "");
+  return latestRank(kind) > latestRank(oldKind) && latestWaiting(p);
+}
+
+/* "ICECE 2026" style short name, if the paper has one */
+function venueCode(p) {
+  const m = [p.conference, p.venue].map(t => /\b(?!IEEE\b)[A-Z][A-Z-]{2,}\s?20\d\d\b/.exec(t || "")).find(Boolean);
+  return m ? m[0] : "";
+}
+/* the short name, or else the shorter of the two venue fields */
+function venueName(p) {
+  const names = [String(p.venue || "").split(" - ")[0], p.conference].map(x => String(x || "").trim()).filter(Boolean);
+  return venueCode(p) || names.sort((a, b) => a.length - b.length)[0] || "";
+}
+function latestText(p) {
+  const all = `${p.venue || ""} ${p.conference || ""}`;
+  const code = venueCode(p);
+  const venue = (code && /\bIEEE\b/.test(all) ? "IEEE " : "") + venueName(p);
+  const isConf = !!code || /conference|symposium|workshop|congress/i.test(all);
+  const poster = /poster/i.test(`${p.statusText || ""} ${p.publisher || ""}`) ? " for poster presentation" : "";
+  const [did, prep] = {
+    review: ["submitted", "to"],
+    accepted: ["accepted" + poster, isConf ? "at" : "by"],
+    inpress: ["is now in press", "at"],
+    published: ["published", "in"]
+  }[C.statusKind(p.status)];
+  return `Paper "${String(p.title || "").trim()}" ${did}${venue ? ` ${prep} ${venue}` : ""}.`;
+}
+function latestDate() { return C.formatDate(new Date()).replace(/^\d+ (\w{3})\w*/, "$1"); }
+function addToLatest(p, date, text) {
+  state.news = state.news || [];
+  state.news.unshift({ date, text });
+  p.latestDone = C.statusKind(p.status);
+}
+
+/* Papers from before this feature: count the ones already written in Updates, and old ones, as done */
+function initLatest() {
+  const words = t => new Set(String(t || "").toLowerCase().match(/[a-z]{4,}/g) || []);
+  const step = t => /publish/i.test(t) ? 4 : /in press/i.test(t) ? 3 : /accept/i.test(t) ? 2 : /submit|review/i.test(t) ? 1 : 0;
+  state.publications.forEach(p => {
+    if (p.latestDone !== undefined) return;
+    const kind = C.statusKind(p.status), venue = venueName(p), title = words(p.title);
+    const written = (state.news || []).some(n => {
+      const text = String((n && n.text) || "");
+      return step(text) >= latestRank(kind) && text.includes(venue) && [...words(text)].filter(w => title.has(w)).length >= 2;
+    });
+    const old = +p.year && +p.year < new Date().getFullYear() - 1;
+    p.latestDone = latestRank(kind) && (written || old) ? kind : "";
+  });
+}
+
+/* The question right after a change. "Not now" keeps the paper as a suggestion. */
+function askLatest(papers, laterMsg) {
+  const dlg = $("#latest-ask"), many = papers.length > 1;
+  $("#latest-ask-body").innerHTML = papers.map((p, i) => `
+    <div class="latest-row" data-i="${i}">
+      ${many ? `<label class="check"><input type="checkbox" name="use" checked/> Add this one</label>` : ""}
+      <label>Date<input name="date" value="${esc(latestDate())}"/></label>
+      <label>Text<textarea name="text" rows="3">${esc(latestText(p))}</textarea></label>
+    </div>`).join("");
+  dlg.returnValue = "";
+  dlg.onclose = () => {
+    let n = 0;
+    if (dlg.returnValue === "add") $$(".latest-row", dlg).reverse().forEach(row => {
+      const f = readForm(row);
+      if (f.use === false || !f.text) return;
+      addToLatest(papers[+row.dataset.i], f.date, f.text);
+      n++;
+    });
+    if (n) markDirty();
+    toast(n ? "Added to Latest. Click Publish changes to put it online." : laterMsg);
+  };
+  dlg.showModal();
+}
+
+function renderLatestSuggestions() {
+  const list = state.publications.filter(latestWaiting);
+  const box = $("#latest-suggest");
+  box.hidden = !list.length;
+  box.innerHTML = !list.length ? "" : `
+    <div class="rep-top"><div class="rep-label">Add these to Latest? <small>Paper updates that are not in Latest yet. You can change the text after adding.</small></div>
+      ${list.length > 1 ? `<button type="button" class="btn small ghost" data-latest="none">Dismiss all</button>` : ""}</div>
+    ${list.map(p => `<div class="latest-sug" data-i="${state.publications.indexOf(p)}">
+      <span class="flag st-${C.statusKind(p.status)}">${esc(p.status)}</span>
+      <p>${esc(latestText(p))}</p>
+      <span class="row-actions"><button type="button" class="btn small primary" data-latest="add">Add to Latest</button>
+      <button type="button" class="btn small" data-latest="skip">Dismiss</button></span>
+    </div>`).join("")}`;
+}
+$("#latest-suggest").addEventListener("click", e => {
+  const b = e.target.closest("[data-latest]");
+  if (!b) return;
+  const act = b.dataset.latest;
+  if (act === "none") {
+    if (!confirm("Dismiss all these suggestions?")) return;
+    state.publications.filter(latestWaiting).forEach(p => { p.latestDone = C.statusKind(p.status); });
+  } else {
+    const p = state.publications[+b.closest(".latest-sug").dataset.i];
+    if (act === "add") addToLatest(p, latestDate(), latestText(p));
+    else p.latestDone = C.statusKind(p.status);
+  }
+  markDirty();
+  if (act === "add") renderForms();
+  renderLatestSuggestions();
+  toast(act === "add" ? "Added to Latest. Click Publish changes to put it online." : "Dismissed. Click Publish changes to remember this.");
+});
 
 /* ---------------- papers ---------------- */
 function statusOptions(current) {
@@ -262,10 +385,13 @@ function applyStatusChange(p, status) {
 $("#paper-list").addEventListener("change", e => {
   if (e.target.dataset.act !== "status") return;
   const i = +e.target.closest(".item").dataset.i;
-  applyStatusChange(state.publications[i], e.target.value);
+  const p = state.publications[i], oldKind = C.statusKind(p.status);
+  applyStatusChange(p, e.target.value);
+  const ask = latestMoved(p, oldKind, p.latestDone);
   markDirty();
   renderPapers();
-  toast("Status changed. Open Edit to add the DOI, pages or final venue if you have them.");
+  const msg = "Status changed. Open Edit to add the DOI, pages or final venue if you have them.";
+  if (ask) askLatest([p], msg); else toast(msg);
 });
 
 $("#paper-list").addEventListener("click", e => {
@@ -410,9 +536,11 @@ function editPaper(i) {
   openEditor(isNew ? "Add paper" : "Edit paper", p, {
     formFor: paperForm, readInto: paperFromForm,
     onSave: v => {
+      const ask = latestMoved(v, isNew ? "" : C.statusKind(p.status), isNew ? "" : p.latestDone);
       if (isNew) { v.id = v.id || newId("p"); state.publications.unshift(v); } else state.publications[i] = v;
       markDirty(); renderPapers();
-      toast(isNew ? "Paper added. Click Publish changes to put it online." : "Paper updated. Click Publish changes to put it online.");
+      const msg = isNew ? "Paper added. Click Publish changes to put it online." : "Paper updated. Click Publish changes to put it online.";
+      if (ask) askLatest([v], msg); else toast(msg);
     }
   });
 }
@@ -432,7 +560,9 @@ function addFromJson(kind) {
       arr.unshift(...list);
       markDirty();
       isPaper ? renderPapers() : renderProjects();
-      toast(`${list.length} ${isPaper ? "paper" : "project"}${list.length > 1 ? "s" : ""} added. Click Publish changes to put ${list.length > 1 ? "them" : "it"} online.`);
+      const msg = `${list.length} ${isPaper ? "paper" : "project"}${list.length > 1 ? "s" : ""} added. Click Publish changes to put ${list.length > 1 ? "them" : "it"} online.`;
+      const ask = isPaper ? list.filter(x => latestMoved(x, "", "")) : [];
+      if (ask.length) askLatest(ask, msg); else toast(msg);
     }
   });
 }
@@ -1072,7 +1202,7 @@ function searchItems() {
   [["papers", state.publications, "#paper-list"], ["projects", state.projects, "#project-list"]].forEach(([tab, arr, box]) =>
     arr.forEach((p, i) => items.push({
       section: tabButton(tab).textContent, title: SS.plain(p.title) || "(untitled)",
-      text: valueText(Object.assign({}, p, { title: "", id: "" })),
+      text: valueText(Object.assign({}, p, { title: "", id: "", latestDone: "" })),
       tab, place: () => $(`${box} .item[data-i="${i}"]`)
     })));
   Object.keys(BUILDERS).forEach(name => {

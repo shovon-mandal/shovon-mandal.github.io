@@ -171,6 +171,9 @@ Top section (sliding lines সহ), Profile links, Academic Snapshot, Fast Revie
 Website-এর উপরের অংশে সবুজ **Latest** box-এ আপনার Updates list থেকে একটার পর একটা খবর slide করে আসে।
 
 - নতুন খবর যোগ করতে: admin → **Updates** tab → সবার উপরে নতুন লাইন লিখুন (`Oct 2026 | Paper accepted at ...`) → **Publish changes**।
+- **Paper থেকে নিজে নিজে:** নতুন paper যোগ করলে বা status এগোলে (Under Review → Accepted → In press → Published) editor সঙ্গে সঙ্গে জিজ্ঞেস করবে "Add this to Latest?"। লেখা আর তারিখ তৈরি থাকবে, চাইলে বদলে **Add to Latest** চাপুন।
+- **Not now** চাপলে সেটা **Updates** tab-এর উপরে সাজেশন হিসেবে থাকবে। সেখান থেকে **Add to Latest** বা **Dismiss** চাপুন।
+- Reject, withdraw বা draft paper কখনো Latest-এ যাবে না, জিজ্ঞেসও করবে না। "Show on website" বন্ধ থাকলেও করবে না।
 - বন্ধ করতে চাইলে **Website text → Top section**-এ "Show the Latest updates box"-এর tick তুলে দিন (Updates tab-এও একই checkbox আছে) → **Publish changes**।
 - সবুজ sliding line বন্ধ বা চালু করার checkbox-ও **Website text → Top section**-এ আছে।
 - Mouse রাখলে slide থেমে থাকে, যাতে পুরো লেখা পড়া যায়।

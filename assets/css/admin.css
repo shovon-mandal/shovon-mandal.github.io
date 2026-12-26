@@ -191,3 +191,14 @@ dialog::backdrop { background: rgba(11,31,58,.45); }
 .rep-item.open .chev { transform: rotate(90deg); }
 .rep-item.open { background: #fff; border-color: #b9cbe6; }
 @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+
+/* ---------- papers -> Latest ---------- */
+.latest-row { display: grid; gap: 10px; }
+.latest-row + .latest-row { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.latest-row label.check { display: flex; }
+.latest-suggest { display: grid; gap: 8px; margin-bottom: 18px; padding: 14px 16px; background: #eef3fc; border: 1px solid #b9cbe6; border-radius: 12px; }
+.latest-sug { display: grid; grid-template-columns: 104px 1fr auto; gap: 12px; align-items: center; padding: 8px 10px; background: var(--surf); border: 1px solid var(--line); border-radius: 8px; }
+.latest-sug p { margin: 0; font-size: 13.5px; }
+.latest-sug .flag { justify-self: start; }
+.latest-sug .row-actions { flex-wrap: nowrap; }
+@media (max-width: 720px) { .latest-sug { grid-template-columns: 1fr; gap: 8px; } }
