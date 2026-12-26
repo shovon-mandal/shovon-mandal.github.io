@@ -7,6 +7,7 @@
 <title>Content editor | Shovon Mandal</title>
 <link rel="icon" type="image/jpeg" href="assets/img/profile.jpg"/>
 <link rel="stylesheet" href="assets/css/admin.css"/>
+<link rel="stylesheet" href="assets/css/search.css?v=20261226"/>
 </head>
 <body>
 
@@ -42,6 +43,14 @@
 
 <main class="app" id="app" hidden>
   <div class="banner" id="banner" hidden></div>
+
+  <div class="ss-admin" id="ss-admin" role="search">
+    <input id="ss-input" type="search" placeholder="Search papers, projects, text and settings..." aria-label="Search the editor" autocomplete="off" spellcheck="false" enterkeyhint="search"/>
+    <div class="ss-drop" id="ss-drop" hidden>
+      <p class="ss-info" id="ss-info" role="status"></p>
+      <ul class="ss-list" id="ss-results"></ul>
+    </div>
+  </div>
 
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="papers" class="on">Papers</button>
@@ -171,6 +180,7 @@
 <script src="assets/js/data-core.js"></script>
 <script src="assets/vendor/jspdf.umd.min.js"></script>
 <script src="assets/js/cv-pdf.js"></script>
-<script type="module" src="assets/js/admin.js"></script>
+<script src="assets/js/search.js?v=20261226"></script>
+<script type="module" src="assets/js/admin.js?v=20261226"></script>
 </body>
 </html>

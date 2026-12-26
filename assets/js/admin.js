@@ -1050,4 +1050,92 @@ $("#btn-preview-cv").addEventListener("click", () => {
   }
 });
 
+/* ---------------- search ----------------
+   Looks through everything in the editor, unpublished edits too. It only opens
+   the right tab and shows the place; it never changes the content. */
+const SS = window.SiteSearch;
+const tabButton = tab => $(`.tabs button[data-tab="${tab}"]`);
+let searchHits = [];
+
+/* every text inside a value: string, list or object */
+function valueText(v) {
+  if (v == null || typeof v === "boolean") return "";
+  if (typeof v === "object") return Object.values(v).map(valueText).filter(Boolean).join(" · ");
+  return SS.plain(v);
+}
+
+function searchItems() {
+  const items = $$(".tabs button").map(b => ({
+    section: "Tab", title: b.textContent, text: b.dataset.tab === "json" ? "JSON download upload" : b.dataset.tab === "history" ? "restore history" : "",
+    tab: b.dataset.tab, place: () => tabButton(b.dataset.tab)
+  }));
+  [["papers", state.publications, "#paper-list"], ["projects", state.projects, "#project-list"]].forEach(([tab, arr, box]) =>
+    arr.forEach((p, i) => items.push({
+      section: tabButton(tab).textContent, title: SS.plain(p.title) || "(untitled)",
+      text: valueText(Object.assign({}, p, { title: "", id: "" })),
+      tab, place: () => $(`${box} .item[data-i="${i}"]`)
+    })));
+  Object.keys(BUILDERS).forEach(name => {
+    let n = 0;                              // number of the simple field inside this tab
+    BUILDERS[name]().forEach(g => {
+      const section = `${tabButton(name).textContent} › ${g.title}`;
+      items.push({ section: tabButton(name).textContent, title: g.title, text: "", tab: name, place: () => document.getElementById(`bg-${name}-${g.id}`) });
+      g.fields.forEach(f => {
+        if (f.kind !== "rep") {
+          const at = n++;
+          items.push({ section, title: f.label, text: valueText(f.get()), tab: name, place: () => $$(`[data-builder="${name}"] [data-f]`)[at].closest("label") });
+          return;
+        }
+        items.push({ section, title: f.label, text: "", tab: name, place: () => document.getElementById("rep-" + f.id).closest(".rep-wrap") });
+        (f.get() || []).forEach((item, i) => items.push({
+          section: `${section} › ${f.label}`, title: f.simple ? valueText(item) : repTitle(f, item, i),
+          text: f.simple ? "" : valueText(item), tab: name, place: () => openRepItem(f.id, i)
+        }));
+      });
+    });
+  });
+  return items;
+}
+
+function openRepItem(id, i) {
+  const box = document.getElementById("rep-" + id);
+  if (box.hidden) return box.closest(".rep-wrap");   // this list is open as JSON
+  const row = $(`.rep-item[data-i="${i}"]`, box);
+  const toggle = $('[data-ra="toggle"]', row);
+  if (toggle && !row.classList.contains("open")) toggle.click();
+  return row;
+}
+
+function runSearch() {
+  const q = $("#ss-input").value.trim();
+  $("#ss-drop").hidden = !q || !state;
+  if (!q || !state) return;
+  const found = SS.find(searchItems(), q);
+  searchHits = found.slice(0, 40);
+  $("#ss-results").innerHTML = SS.resultsHtml(searchHits, q);
+  $("#ss-drop").scrollTop = 0;
+  $("#ss-info").textContent = !found.length ? `Nothing found for "${q}".`
+    : found.length > searchHits.length ? `First ${searchHits.length} of ${found.length} results`
+    : `${found.length} ${found.length === 1 ? "result" : "results"}`;
+}
+
+$("#ss-input").addEventListener("input", runSearch);
+$("#ss-input").addEventListener("focus", runSearch);
+SS.bindKeys($("#ss-input"), $("#ss-results"));
+$("#ss-admin").addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  e.preventDefault();
+  $("#ss-input").focus();
+  $("#ss-drop").hidden = true;
+});
+document.addEventListener("click", e => { if (!e.target.closest("#ss-admin")) $("#ss-drop").hidden = true; });
+$("#ss-results").addEventListener("click", e => {
+  const b = e.target.closest("[data-hit]");
+  if (!b) return;
+  const hit = searchHits[+b.dataset.hit];
+  $("#ss-drop").hidden = true;
+  if (!tabButton(hit.tab).classList.contains("on")) tabButton(hit.tab).click();
+  SS.goTo(hit.place(), $(".bar").offsetHeight + 16);
+});
+
 boot();

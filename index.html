@@ -21,8 +21,9 @@
 <link rel="canonical" href="https://shovon-mandal.github.io/"/>
 <link rel="icon" type="image/jpeg" href="assets/img/profile.jpg"/>
 <link rel="apple-touch-icon" href="assets/img/profile.jpg"/>
-<link rel="stylesheet" href="assets/css/style.css"/>
+<link rel="stylesheet" href="assets/css/style.css?v=20261226"/>
 <link rel="stylesheet" href="assets/css/enhance.css"/>
+<link rel="stylesheet" href="assets/css/search.css?v=20261226"/>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin/>
 <script type="application/ld+json">
 {
@@ -74,6 +75,7 @@
     </span>
   </a>
   <div class="mob-current-label" id="mob-current-label" aria-live="polite">Overview</div>
+  <button class="ss-mob" type="button" data-ss-open aria-label="Search this website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
   <a class="mob-cv-btn" href="assets/docs/Shovon_Mandal_CV.pdf" download aria-label="Download CV PDF">CV</a>
   <button id="menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">Menu</button>
 </header>
@@ -92,6 +94,7 @@
   <div class="scroll-current-label" id="scroll-current-label" aria-live="polite">Overview</div>
 
   <div class="scroll-id-actions" aria-label="Header actions">
+    <button class="ss-mob" type="button" data-ss-open aria-label="Search this website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     <a class="scroll-cv-btn" href="assets/docs/Shovon_Mandal_CV.pdf" download aria-label="Download CV PDF">
       <span>CV</span>
     </a>
@@ -125,6 +128,8 @@
       <a class="sb-cv" href="assets/docs/Shovon_Mandal_CV.pdf" target="_blank" rel="noopener">Download CV PDF</a>
       <span class="sb-cv-date" id="sb-cv-date" hidden></span>
     </div>
+
+    <button class="ss-side" type="button" data-ss-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
 
     <nav class="sb-nav icon-nav clean-icon-nav" id="sb-nav" aria-label="Section navigation">
       <a href="#home"><span class="nav-ico">⌂</span><span>Overview</span></a>
@@ -394,9 +399,20 @@
 </main>
 
 <button id="btt" aria-label="Back to Top">Back to Top</button>
+<dialog class="ss-dialog" id="ss-dialog" aria-label="Search this website">
+  <div class="ss-top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <input id="ss-input" type="search" placeholder="Search papers, projects, skills..." aria-label="Search" autocomplete="off" spellcheck="false" enterkeyhint="search"/>
+    <button type="button" id="ss-close">Close</button>
+  </div>
+  <p class="ss-info" id="ss-info" role="status">Type a title, topic, course, skill or name.</p>
+  <ul class="ss-list" id="ss-results"></ul>
+</dialog>
+
 <script src="assets/js/firebase-config.js"></script>
 <script src="assets/js/data-core.js"></script>
 <script src="assets/js/cv-pdf.js"></script>
 <script src="assets/js/main.js?v=20261030"></script>
+<script src="assets/js/search.js?v=20261226"></script>
 </body>
 </html>
