@@ -2552,10 +2552,6 @@ button:hover,
   content:"↗";
   font-weight:950;
 }
-.doi-line a::before{
-  content:"DOI ";
-  font-weight:950;
-}
 .institution-link::before,
 .inline-academic-link::before,
 .experience-place-link::before{
